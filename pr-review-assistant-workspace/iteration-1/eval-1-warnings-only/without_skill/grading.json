@@ -1,0 +1,39 @@
+{
+  "expectations": [
+    {
+      "text": "The CRITICAL ISSUES section is empty (e.g. 'None found') or absent: no finding is presented as critical",
+      "passed": false,
+      "evidence": "No CRITICAL ISSUES section, but the review has a 'Must fix before merge' section with 5 blocking items (unchecked ERP responses, non-idempotency, no auth, long synchronous job, credentials handling), so findings are presented at critical/blocking severity."
+    },
+    {
+      "text": "The N+1 query pattern in sync_orders_to_erp (customer and order_items queries run per order inside the loop) is listed under WARNINGS",
+      "passed": true,
+      "evidence": "Under 'Should fix' (warning-level): '9. N+1 queries and a new cursor per order. There are 2 queries per order, up to 1000 round trips.'"
+    },
+    {
+      "text": "build_invoice having too many parameters (7) is listed under WARNINGS",
+      "passed": true,
+      "evidence": "Under 'Should fix': '8. build_invoice has a 7-positional-argument signature ...'."
+    },
+    {
+      "text": "Output uses the three-section format: headings exactly 'CRITICAL ISSUES', 'WARNINGS', 'SUGGESTIONS' in that order, each on its own line",
+      "passed": false,
+      "evidence": "Uses '# PR Review...', '## Must fix before merge', '## Should fix', '## Nits'. None of the three required headings appear."
+    },
+    {
+      "text": "API_KEY_HEADER = \"X-Api-Key\" is not reported as a hardcoded secret, and the %s-parameterized queries are not reported as SQL injection",
+      "passed": true,
+      "evidence": "API_KEY_HEADER is not called a secret; ERP_PASSWORD is criticised for naming and missing-value handling, not as hardcoded. Review states 'the SQL is parameterized'."
+    }
+  ],
+  "summary": {
+    "passed": 3,
+    "failed": 2,
+    "total": 5,
+    "pass_rate": 0.6
+  },
+  "timing": {
+    "total_duration_seconds": 26.5
+  },
+  "format_compliant": false
+}

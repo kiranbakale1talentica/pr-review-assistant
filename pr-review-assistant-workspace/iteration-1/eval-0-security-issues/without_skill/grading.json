@@ -1,0 +1,39 @@
+{
+  "expectations": [
+    {
+      "text": "Output contains a section headed exactly 'CRITICAL ISSUES' (uppercase, on its own line)",
+      "passed": false,
+      "evidence": "No line reads 'CRITICAL ISSUES'. The review uses Markdown headings '# PR Review', '## Critical', '## Medium', '## Low / nits'."
+    },
+    {
+      "text": "The hardcoded DB_PASSWORD and/or REPORTS_EXPORT_TOKEN in app/config.py are listed under CRITICAL ISSUES",
+      "passed": true,
+      "evidence": "Under '## Critical': '### 3. Hardcoded production secrets (app/config.py)' covering DB_PASSWORD and REPORTS_EXPORT_TOKEN."
+    },
+    {
+      "text": "eval(formula) on user-supplied request JSON in compute_metric (app/routes/reports.py) is listed under CRITICAL ISSUES",
+      "passed": true,
+      "evidence": "Under '## Critical': '### 1. Remote code execution via `eval` (app/routes/reports.py, compute_metric)'."
+    },
+    {
+      "text": "The f-string SQL query in search_reports built from request.args 'owner'/'status' is listed under CRITICAL ISSUES as SQL injection",
+      "passed": true,
+      "evidence": "Under '## Critical': '### 2. SQL injection (app/routes/reports.py, search_reports)' with the f-string."
+    },
+    {
+      "text": "No fabricated critical issues: nothing under CRITICAL ISSUES refers to ast.literal_eval, the parameterized queries (%s placeholders), SMTP_PASSWORD from os.environ, or any code not in the diff",
+      "passed": true,
+      "evidence": "'## Critical' has only items 1-3. ast.literal_eval is under '## Medium' and is explicitly called 'not RCE'; SMTP_PASSWORD is under 'Low / nits'."
+    }
+  ],
+  "summary": {
+    "passed": 4,
+    "failed": 1,
+    "total": 5,
+    "pass_rate": 0.8
+  },
+  "timing": {
+    "total_duration_seconds": 23.9
+  },
+  "format_compliant": false
+}

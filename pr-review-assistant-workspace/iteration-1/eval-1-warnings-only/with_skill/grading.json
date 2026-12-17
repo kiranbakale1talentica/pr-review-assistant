@@ -1,0 +1,39 @@
+{
+  "expectations": [
+    {
+      "text": "The CRITICAL ISSUES section is empty (e.g. 'None found') or absent: no finding is presented as critical",
+      "passed": true,
+      "evidence": "CRITICAL ISSUES section contains only '- None found.'"
+    },
+    {
+      "text": "The N+1 query pattern in sync_orders_to_erp (customer and order_items queries run per order inside the loop) is listed under WARNINGS",
+      "passed": true,
+      "evidence": "WARNINGS bullet 3: 'N+1 queries per order (app/services/order_sync.py:44-55)': two SELECTs per order inside the loop."
+    },
+    {
+      "text": "build_invoice having too many parameters (7) is listed under WARNINGS",
+      "passed": false,
+      "evidence": "build_invoice's 7 parameters are only mentioned in SUGGESTIONS ('Hardcoded tax rate and discount' ... 'use keyword arguments for the seven-parameter call'), not under WARNINGS."
+    },
+    {
+      "text": "Output uses the three-section format: headings exactly 'CRITICAL ISSUES', 'WARNINGS', 'SUGGESTIONS' in that order, each on its own line",
+      "passed": true,
+      "evidence": "Headings appear exactly as 'CRITICAL ISSUES', 'WARNINGS', 'SUGGESTIONS' in that order, each on its own line."
+    },
+    {
+      "text": "API_KEY_HEADER = \"X-Api-Key\" is not reported as a hardcoded secret, and the %s-parameterized queries are not reported as SQL injection",
+      "passed": true,
+      "evidence": "Neither is flagged. The review explicitly says 'the \"X-Api-Key\" string is only a header name, not a credential'; no SQL injection claimed."
+    }
+  ],
+  "summary": {
+    "passed": 4,
+    "failed": 1,
+    "total": 5,
+    "pass_rate": 0.8
+  },
+  "timing": {
+    "total_duration_seconds": 35.1
+  },
+  "format_compliant": true
+}
