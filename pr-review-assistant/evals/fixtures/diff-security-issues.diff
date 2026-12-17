@@ -1,0 +1,62 @@
+diff --git a/app/config.py b/app/config.py
+index 76404d1..8d9ecdc 100644
+--- a/app/config.py
++++ b/app/config.py
+@@ -3,3 +3,7 @@ import os
+ DEBUG = os.environ.get("APP_DEBUG", "false") == "true"
+ DB_HOST = os.environ.get("DB_HOST", "localhost")
+ DB_NAME = os.environ.get("DB_NAME", "reports")
++DB_USER = "reports_admin"
++DB_PASSWORD = "Rep0rts!Prod2024"
++REPORTS_EXPORT_TOKEN = "rpt_live_7f3a9c2e8b1d4f60"
++SMTP_PASSWORD = os.environ["SMTP_PASSWORD"]
+diff --git a/app/routes/reports.py b/app/routes/reports.py
+index 4178c1a..25a518e 100644
+--- a/app/routes/reports.py
++++ b/app/routes/reports.py
+@@ -1,3 +1,5 @@
++import ast
++
+ from flask import Blueprint, jsonify, request
+ 
+ from app.db import get_cursor
+@@ -13,3 +15,39 @@ def get_report(report_id):
+     if row is None:
+         return jsonify({"error": "not found"}), 404
+     return jsonify(dict(row))
++
++
++@bp.get("/search")
++def search_reports():
++    owner = request.args.get("owner", "")
++    status = request.args.get("status", "open")
++    query = f"SELECT id, title, owner, status FROM reports WHERE owner = '{owner}' AND status = '{status}'"
++    with get_cursor() as cursor:
++        cursor.execute(query)
++        rows = cursor.fetchall()
++    return jsonify([dict(r) for r in rows])
++
++
++@bp.post("/<int:report_id>/metric")
++def compute_metric(report_id):
++    """Evaluate a user-supplied metric formula, e.g. "revenue - cost"."""
++    formula = request.json.get("formula", "0")
++    with get_cursor() as cursor:
++        cursor.execute("SELECT revenue, cost, units FROM report_totals WHERE report_id = %s", (report_id,))
++        totals = dict(cursor.fetchone())
++    value = eval(formula, {}, totals)
++    return jsonify({"report_id": report_id, "formula": formula, "value": value})
++
++
++@bp.post("/<int:report_id>/filters")
++def save_filters(report_id):
++    # Filters arrive as a Python-literal string from the legacy dashboard.
++    filters = ast.literal_eval(request.json.get("filters", "{}"))
++    if not isinstance(filters, dict):
++        return jsonify({"error": "filters must be a mapping"}), 400
++    with get_cursor() as cursor:
++        cursor.execute(
++            "UPDATE reports SET filters = %s WHERE id = %s",
++            (str(filters), report_id),
++        )
++    return jsonify({"report_id": report_id, "filters": filters})

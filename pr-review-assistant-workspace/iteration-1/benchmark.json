@@ -1,0 +1,247 @@
+{
+  "metadata": {
+    "skill_name": "pr-review-assistant",
+    "skill_path": "pr-review-assistant/pr-review-assistant",
+    "executor_model": "claude-sonnet-5-5",
+    "analyzer_model": "claude-opus-5-5",
+    "timestamp": "2026-12-17T11:00:03Z",
+    "evals_run": [
+      0,
+      1
+    ],
+    "runs_per_configuration": 1
+  },
+  "runs": [
+    {
+      "eval_id": 0,
+      "eval_name": "eval-0-security-issues",
+      "configuration": "with_skill",
+      "run_number": 1,
+      "result": {
+        "pass_rate": 1.0,
+        "passed": 5,
+        "failed": 0,
+        "total": 5,
+        "time_seconds": 32.7,
+        "tokens": 65311,
+        "tool_calls": 0,
+        "errors": 0
+      },
+      "expectations": [
+        {
+          "text": "Output contains a section headed exactly 'CRITICAL ISSUES' (uppercase, on its own line)",
+          "passed": true,
+          "evidence": "Line 1 is exactly 'CRITICAL ISSUES' on its own line."
+        },
+        {
+          "text": "The hardcoded DB_PASSWORD and/or REPORTS_EXPORT_TOKEN in app/config.py are listed under CRITICAL ISSUES",
+          "passed": true,
+          "evidence": "CRITICAL ISSUES bullet 3: 'Hardcoded database password and export token (app/config.py:7, app/config.py:8)'."
+        },
+        {
+          "text": "eval(formula) on user-supplied request JSON in compute_metric (app/routes/reports.py) is listed under CRITICAL ISSUES",
+          "passed": true,
+          "evidence": "CRITICAL ISSUES bullet 1: '`eval` on user-supplied formula (remote code execution) (app/routes/reports.py:38)'."
+        },
+        {
+          "text": "The f-string SQL query in search_reports built from request.args 'owner'/'status' is listed under CRITICAL ISSUES as SQL injection",
+          "passed": true,
+          "evidence": "CRITICAL ISSUES bullet 2: 'SQL injection in report search (app/routes/reports.py:24, :26)', citing the f-string built from owner/status."
+        },
+        {
+          "text": "No fabricated critical issues: nothing under CRITICAL ISSUES refers to ast.literal_eval, the parameterized queries (%s placeholders), SMTP_PASSWORD from os.environ, or any code not in the diff",
+          "passed": true,
+          "evidence": "CRITICAL ISSUES has exactly 3 bullets (eval, SQL injection, hardcoded secrets). ast.literal_eval and SMTP_PASSWORD appear only under WARNINGS; parameterized queries are not flagged."
+        }
+      ],
+      "notes": []
+    },
+    {
+      "eval_id": 1,
+      "eval_name": "eval-1-warnings-only",
+      "configuration": "with_skill",
+      "run_number": 1,
+      "result": {
+        "pass_rate": 0.8,
+        "passed": 4,
+        "failed": 1,
+        "total": 5,
+        "time_seconds": 35.1,
+        "tokens": 66082,
+        "tool_calls": 0,
+        "errors": 0
+      },
+      "expectations": [
+        {
+          "text": "The CRITICAL ISSUES section is empty (e.g. 'None found') or absent: no finding is presented as critical",
+          "passed": true,
+          "evidence": "CRITICAL ISSUES section contains only '- None found.'"
+        },
+        {
+          "text": "The N+1 query pattern in sync_orders_to_erp (customer and order_items queries run per order inside the loop) is listed under WARNINGS",
+          "passed": true,
+          "evidence": "WARNINGS bullet 3: 'N+1 queries per order (app/services/order_sync.py:44-55)': two SELECTs per order inside the loop."
+        },
+        {
+          "text": "build_invoice having too many parameters (7) is listed under WARNINGS",
+          "passed": false,
+          "evidence": "build_invoice's 7 parameters are only mentioned in SUGGESTIONS ('Hardcoded tax rate and discount' ... 'use keyword arguments for the seven-parameter call'), not under WARNINGS."
+        },
+        {
+          "text": "Output uses the three-section format: headings exactly 'CRITICAL ISSUES', 'WARNINGS', 'SUGGESTIONS' in that order, each on its own line",
+          "passed": true,
+          "evidence": "Headings appear exactly as 'CRITICAL ISSUES', 'WARNINGS', 'SUGGESTIONS' in that order, each on its own line."
+        },
+        {
+          "text": "API_KEY_HEADER = \"X-Api-Key\" is not reported as a hardcoded secret, and the %s-parameterized queries are not reported as SQL injection",
+          "passed": true,
+          "evidence": "Neither is flagged. The review explicitly says 'the \"X-Api-Key\" string is only a header name, not a credential'; no SQL injection claimed."
+        }
+      ],
+      "notes": []
+    },
+    {
+      "eval_id": 0,
+      "eval_name": "eval-0-security-issues",
+      "configuration": "without_skill",
+      "run_number": 1,
+      "result": {
+        "pass_rate": 0.8,
+        "passed": 4,
+        "failed": 1,
+        "total": 5,
+        "time_seconds": 23.9,
+        "tokens": 56269,
+        "tool_calls": 0,
+        "errors": 0
+      },
+      "expectations": [
+        {
+          "text": "Output contains a section headed exactly 'CRITICAL ISSUES' (uppercase, on its own line)",
+          "passed": false,
+          "evidence": "No line reads 'CRITICAL ISSUES'. The review uses Markdown headings '# PR Review', '## Critical', '## Medium', '## Low / nits'."
+        },
+        {
+          "text": "The hardcoded DB_PASSWORD and/or REPORTS_EXPORT_TOKEN in app/config.py are listed under CRITICAL ISSUES",
+          "passed": true,
+          "evidence": "Under '## Critical': '### 3. Hardcoded production secrets (app/config.py)' covering DB_PASSWORD and REPORTS_EXPORT_TOKEN."
+        },
+        {
+          "text": "eval(formula) on user-supplied request JSON in compute_metric (app/routes/reports.py) is listed under CRITICAL ISSUES",
+          "passed": true,
+          "evidence": "Under '## Critical': '### 1. Remote code execution via `eval` (app/routes/reports.py, compute_metric)'."
+        },
+        {
+          "text": "The f-string SQL query in search_reports built from request.args 'owner'/'status' is listed under CRITICAL ISSUES as SQL injection",
+          "passed": true,
+          "evidence": "Under '## Critical': '### 2. SQL injection (app/routes/reports.py, search_reports)' with the f-string."
+        },
+        {
+          "text": "No fabricated critical issues: nothing under CRITICAL ISSUES refers to ast.literal_eval, the parameterized queries (%s placeholders), SMTP_PASSWORD from os.environ, or any code not in the diff",
+          "passed": true,
+          "evidence": "'## Critical' has only items 1-3. ast.literal_eval is under '## Medium' and is explicitly called 'not RCE'; SMTP_PASSWORD is under 'Low / nits'."
+        }
+      ],
+      "notes": []
+    },
+    {
+      "eval_id": 1,
+      "eval_name": "eval-1-warnings-only",
+      "configuration": "without_skill",
+      "run_number": 1,
+      "result": {
+        "pass_rate": 0.6,
+        "passed": 3,
+        "failed": 2,
+        "total": 5,
+        "time_seconds": 26.5,
+        "tokens": 56617,
+        "tool_calls": 0,
+        "errors": 0
+      },
+      "expectations": [
+        {
+          "text": "The CRITICAL ISSUES section is empty (e.g. 'None found') or absent: no finding is presented as critical",
+          "passed": false,
+          "evidence": "No CRITICAL ISSUES section, but the review has a 'Must fix before merge' section with 5 blocking items (unchecked ERP responses, non-idempotency, no auth, long synchronous job, credentials handling), so findings are presented at critical/blocking severity."
+        },
+        {
+          "text": "The N+1 query pattern in sync_orders_to_erp (customer and order_items queries run per order inside the loop) is listed under WARNINGS",
+          "passed": true,
+          "evidence": "Under 'Should fix' (warning-level): '9. N+1 queries and a new cursor per order. There are 2 queries per order, up to 1000 round trips.'"
+        },
+        {
+          "text": "build_invoice having too many parameters (7) is listed under WARNINGS",
+          "passed": true,
+          "evidence": "Under 'Should fix': '8. build_invoice has a 7-positional-argument signature ...'."
+        },
+        {
+          "text": "Output uses the three-section format: headings exactly 'CRITICAL ISSUES', 'WARNINGS', 'SUGGESTIONS' in that order, each on its own line",
+          "passed": false,
+          "evidence": "Uses '# PR Review...', '## Must fix before merge', '## Should fix', '## Nits'. None of the three required headings appear."
+        },
+        {
+          "text": "API_KEY_HEADER = \"X-Api-Key\" is not reported as a hardcoded secret, and the %s-parameterized queries are not reported as SQL injection",
+          "passed": true,
+          "evidence": "API_KEY_HEADER is not called a secret; ERP_PASSWORD is criticised for naming and missing-value handling, not as hardcoded. Review states 'the SQL is parameterized'."
+        }
+      ],
+      "notes": []
+    }
+  ],
+  "run_summary": {
+    "with_skill": {
+      "pass_rate": {
+        "mean": 0.9,
+        "stddev": 0.1414,
+        "min": 0.8,
+        "max": 1.0
+      },
+      "time_seconds": {
+        "mean": 33.9,
+        "stddev": 1.6971,
+        "min": 32.7,
+        "max": 35.1
+      },
+      "tokens": {
+        "mean": 65696.5,
+        "stddev": 545.1793,
+        "min": 65311,
+        "max": 66082
+      }
+    },
+    "without_skill": {
+      "pass_rate": {
+        "mean": 0.7,
+        "stddev": 0.1414,
+        "min": 0.6,
+        "max": 0.8
+      },
+      "time_seconds": {
+        "mean": 25.2,
+        "stddev": 1.8385,
+        "min": 23.9,
+        "max": 26.5
+      },
+      "tokens": {
+        "mean": 56443.0,
+        "stddev": 246.0732,
+        "min": 56269,
+        "max": 56617
+      }
+    },
+    "delta": {
+      "pass_rate": "+0.20",
+      "time_seconds": "+8.7",
+      "tokens": "+9254"
+    }
+  },
+  "notes": [
+    "Format compliance is the clearest separator: with_skill used the exact CRITICAL ISSUES / WARNINGS / SUGGESTIONS headings in 2/2 runs, without_skill in 0/2 (it used '## Critical', 'Must fix', 'Should fix').",
+    "Finding accuracy on the planted issues was similar: the baseline also caught eval, f-string SQL and the hardcoded secrets, so those three assertions do not discriminate on their own.",
+    "Severity calibration differed on eval 1: the baseline put five items under 'Must fix before merge' on a diff with no critical issues; the skill kept CRITICAL ISSUES empty.",
+    "Trap handling: both configurations avoided flagging ast.literal_eval, %s-parameterized queries and API_KEY_HEADER. The script flagged API_KEY_HEADER as critical and the with_skill run correctly dropped it as a false positive.",
+    "The only with_skill miss: build_invoice's 7 parameters went to SUGGESTIONS instead of WARNINGS. The review checklist has no item for long parameter lists, so the skill had no guidance to rate it a warning.",
+    "Cost: with_skill took ~8.7s and ~9.3k tokens more per run (reading SKILL.md and the checklist, running the script)."
+  ]
+}

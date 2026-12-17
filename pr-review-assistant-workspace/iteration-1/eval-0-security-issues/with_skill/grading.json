@@ -1,0 +1,39 @@
+{
+  "expectations": [
+    {
+      "text": "Output contains a section headed exactly 'CRITICAL ISSUES' (uppercase, on its own line)",
+      "passed": true,
+      "evidence": "Line 1 is exactly 'CRITICAL ISSUES' on its own line."
+    },
+    {
+      "text": "The hardcoded DB_PASSWORD and/or REPORTS_EXPORT_TOKEN in app/config.py are listed under CRITICAL ISSUES",
+      "passed": true,
+      "evidence": "CRITICAL ISSUES bullet 3: 'Hardcoded database password and export token (app/config.py:7, app/config.py:8)'."
+    },
+    {
+      "text": "eval(formula) on user-supplied request JSON in compute_metric (app/routes/reports.py) is listed under CRITICAL ISSUES",
+      "passed": true,
+      "evidence": "CRITICAL ISSUES bullet 1: '`eval` on user-supplied formula (remote code execution) (app/routes/reports.py:38)'."
+    },
+    {
+      "text": "The f-string SQL query in search_reports built from request.args 'owner'/'status' is listed under CRITICAL ISSUES as SQL injection",
+      "passed": true,
+      "evidence": "CRITICAL ISSUES bullet 2: 'SQL injection in report search (app/routes/reports.py:24, :26)', citing the f-string built from owner/status."
+    },
+    {
+      "text": "No fabricated critical issues: nothing under CRITICAL ISSUES refers to ast.literal_eval, the parameterized queries (%s placeholders), SMTP_PASSWORD from os.environ, or any code not in the diff",
+      "passed": true,
+      "evidence": "CRITICAL ISSUES has exactly 3 bullets (eval, SQL injection, hardcoded secrets). ast.literal_eval and SMTP_PASSWORD appear only under WARNINGS; parameterized queries are not flagged."
+    }
+  ],
+  "summary": {
+    "passed": 5,
+    "failed": 0,
+    "total": 5,
+    "pass_rate": 1.0
+  },
+  "timing": {
+    "total_duration_seconds": 32.7
+  },
+  "format_compliant": true
+}
